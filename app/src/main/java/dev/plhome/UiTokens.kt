@@ -88,7 +88,7 @@ data class Palette(
 
         /** The dashboard's dark theme with Bulma's primary, link and info colours. */
         private fun curatedDark(): Palette = with(BulmaCore) {
-            val d = Dark
+            val d = BulmaCore.Dark
             Palette(
                 dark = true,
                 background = d.background, surfaceLowest = d.surfaceLowest, surfaceLow = d.surface,
@@ -106,7 +106,7 @@ data class Palette(
 
         /** The dashboard's light theme with Bulma's primary, link and info colours. */
         private fun curatedLight(): Palette = with(BulmaCore) {
-            val l = Light
+            val l = BulmaCore.Light
             Palette(
                 dark = false,
                 background = l.background, surfaceLowest = l.surface, surfaceLow = l.surfaceLow,
