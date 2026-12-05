@@ -1,0 +1,45 @@
+name: Alpine
+
+# Runs the Alpine self-test on an arm64 runner (the phones' CPU), inside the latest Alpine
+# container. It builds the proot the app ships and runs apk, git, python and the linkat check.
+on:
+  push:
+    paths:
+      - "native/alpine-selftest.sh"
+      - "native/build-proot.sh"
+      - "native/patches/proot-*.patch"
+      - ".github/workflows/alpine.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alpine-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  selftest:
+    name: Alpine on arm64
+    runs-on: ubuntu-24.04-arm
+    container: alpine:latest
+    timeout-minutes: 30
+    steps:
+      # The container has no Node, so the usual checkout action can't run here: fetch the commit.
+      - name: Fetch the commit
+        run: |
+          apk add --no-cache git
+          git init -q .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+
+      - name: Install build tools
+        run: apk add --no-cache bash coreutils curl tar gcc make musl-dev patch talloc-dev linux-headers
+
+      - name: Build proot and check Alpine
+        run: bash native/alpine-selftest.sh
+
+      - name: Show the log
+        if: always()
+        run: cat native/.work/alpine-selftest/selftest.log || true
