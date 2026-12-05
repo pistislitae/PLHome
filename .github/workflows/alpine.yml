@@ -1,7 +1,7 @@
 name: Alpine
 
-# Runs the Alpine self-test on an arm64 runner (the phones' CPU), inside the latest Alpine
-# container. It builds the proot the app ships and runs apk, git, python and the linkat check.
+# Runs the Alpine self-test on an arm64 runner (the phones' CPU). It builds the proot the app
+# ships and runs Alpine's apk, git, python and the linkat check inside an Alpine 3.24 rootfs.
 on:
   push:
     paths:
@@ -22,21 +22,14 @@ jobs:
   selftest:
     name: Alpine on arm64
     runs-on: ubuntu-24.04-arm
-    container: alpine:latest
     timeout-minutes: 30
     steps:
-      # The container has no Node, so the usual checkout action can't run here: fetch the commit.
-      - name: Fetch the commit
-        run: |
-          apk add --no-cache git
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          git init -q .
-          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
-          git fetch -q --depth 1 origin "$GITHUB_SHA"
-          git checkout -q FETCH_HEAD
+      - uses: actions/checkout@v4
 
+      # proot is built with glibc here: its source uses struct rlimit64, which musl lacks.
+      # The tested system is the Alpine rootfs, which the script downloads and checks.
       - name: Install build tools
-        run: apk add --no-cache bash coreutils curl tar gcc make musl-dev patch talloc-dev linux-headers bsd-compat-headers
+        run: sudo apt-get install -y libtalloc-dev > /dev/null
 
       - name: Build proot and check Alpine
         run: bash native/alpine-selftest.sh

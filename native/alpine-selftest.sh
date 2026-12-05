@@ -6,8 +6,8 @@
 #   native/alpine-selftest.sh                 # uses ./native/.work/alpine-selftest
 #   WORK=/tmp/x native/alpine-selftest.sh
 #
-# Needs: cc, make, patch, curl, tar, sha256sum, talloc headers (talloc-dev / libtalloc-dev), and
-# on musl, the BSD queue.h header (bsd-compat-headers).
+# Needs: cc, make, patch, curl, tar, sha256sum, and talloc headers (libtalloc-dev). Build the proot
+# on glibc: its source uses struct rlimit64, which musl does not provide.
 # It exits non-zero on the first failing check. Android-only behaviour (SELinux, bionic) is not
 # covered; that still needs a phone or emulator.
 set -uo pipefail
