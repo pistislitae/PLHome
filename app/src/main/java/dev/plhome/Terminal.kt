@@ -53,7 +53,13 @@ object Terminal {
 
     /** Upgrades [r] to a WebSocket running a shell, or explains why not. */
     /** [fromPeer]: forwarded by another phone in the cluster, which checked the browser's origin itself. */
-    fun open(r: Request, running: Boolean, fromPeer: Boolean = false, authorized: () -> Boolean = { false }): Response {
+    fun open(
+        r: Request,
+        running: Boolean,
+        fromPeer: Boolean = false,
+        alpineShell: (log: (String) -> Unit) -> String? = { null },
+        authorized: () -> Boolean = { false },
+    ): Response {
         val key = r.headers["sec-websocket-key"]
         if (r.headers["upgrade"]?.lowercase() != "websocket" || key == null) return Response.error(400, "expected a WebSocket")
         // Cookies ride along on cross-site WebSockets too, so insist on this origin.
@@ -69,13 +75,36 @@ object Terminal {
         return Response(
             101, ByteArray(0), "",
             mapOf("Upgrade" to "websocket", "Connection" to "Upgrade", "Sec-WebSocket-Accept" to accept),
-            upgrade = { input, output -> relay(input, output, cols, rows, alpine, r.remote) },
+            upgrade = { input, output -> relay(input, output, cols, rows, alpine, r.remote, alpineShell) },
             upgradeAuthorized = authorized,
         )
     }
 
-    private fun relay(input: InputStream, output: OutputStream, cols: Int, rows: Int, alpine: Boolean, ip: String) {
+    private fun relay(
+        input: InputStream,
+        output: OutputStream,
+        cols: Int,
+        rows: Int,
+        alpine: Boolean,
+        ip: String,
+        alpineShell: (log: (String) -> Unit) -> String?,
+    ) {
         val ws = WebSocket(input, output)
+        // Alpine is installed on first use, and its progress shows in the terminal. This happens
+        // before connecting to sshd, which allows only 10 seconds for the greeting.
+        var command = ""
+        if (alpine) {
+            command = try {
+                alpineShell { line -> ws.send((line + "\r\n").toByteArray()) } ?: ""
+            } catch (_: IOException) {
+                ""
+            }
+            if (command.isEmpty()) {
+                runCatching { ws.send("Alpine isn't available, so the terminal can't start. See the messages above.\r\n".toByteArray()) }
+                ws.close()
+                return
+            }
+        }
         val shell = try {
             Socket().apply { connect(InetSocketAddress("127.0.0.1", port()), 3000) }
         } catch (e: IOException) {
@@ -86,7 +115,8 @@ object Terminal {
         }
         shell.use {
             val toShell = DataOutputStream(shell.getOutputStream().buffered())
-            val hello = JSONObject().put("token", token).put("cols", cols).put("rows", rows).put("alpine", alpine).put("ip", ip)
+            val hello = JSONObject().put("token", token).put("cols", cols).put("rows", rows).put("alpine", alpine)
+                .put("command", command).put("ip", ip)
             toShell.write((hello.toString() + "\n").toByteArray())
             toShell.flush()
             // Shell output to the browser, on its own thread.

@@ -22,6 +22,18 @@ class Dashboard(private val ctx: Context) {
     private val files = FileBrowser(ctx, paths)
     private val ssh = SshAdmin(paths, alpine)
     private val auth = AuthSecurity(cfg.dashboardAuth, persist = { cfg.dashboardAuth = it })
+
+    /**
+     * For the terminal's Alpine tab: installs Alpine if it's missing, reporting progress to [log].
+     * Returns the command that opens Alpine's shell, or null if it couldn't be installed.
+     */
+    private fun alpineForTerminal(log: (String) -> Unit): String? = try {
+        alpine.ensure(log)
+        if (alpine.installed) alpine.shellCommand() else null
+    } catch (e: Exception) {
+        log("Alpine install failed: ${e.message ?: e.javaClass.simpleName}")
+        null
+    }
     // Room for live views and downloads forwarded to other phones, which hold a thread each.
     private val http = Http(cfg.dashboardPort, threads = 32, handler = ::handle)
     private val cluster = Cluster(ctx) { r, peer -> route(r, peer) }
@@ -254,8 +266,10 @@ class Dashboard(private val ctx: Context) {
             seg.firstOrNull() == "docs" -> databases.handleDocs(r, seg.drop(1).filter { it.isNotEmpty() })
             seg[0] == "files" -> files.handle(r, seg.drop(1).filter { it.isNotEmpty() })
             r.method == "GET" && seg == listOf("terminal") ->
-                if (peer != null) Terminal.open(r, ServerService.running, fromPeer = true) { cluster.state.byFingerprint(r.peer) != null }
-                else Terminal.open(r, ServerService.running) { sessionValid(r) }
+                if (peer != null) Terminal.open(r, ServerService.running, fromPeer = true, alpineShell = ::alpineForTerminal) {
+                    cluster.state.byFingerprint(r.peer) != null
+                }
+                else Terminal.open(r, ServerService.running, alpineShell = ::alpineForTerminal) { sessionValid(r) }
             seg[0] == "ssh" -> ssh.handle(r, seg.drop(1))
             seg[0] == "tailscale" -> tailscaleRoute(r, seg.drop(1))
             r.method == "GET" && seg == listOf("update") -> Response.json(Updater.json(ctx, r.query["refresh"] == "1"))

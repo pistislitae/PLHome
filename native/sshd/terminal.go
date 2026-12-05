@@ -19,16 +19,17 @@ import (
 // and relays it here over loopback. Other apps on the phone can reach loopback too, so every
 // connection must start with the token the app passed in the environment.
 //
-// Protocol: one JSON line {token, cols, rows, alpine, ip}, then frames from the dashboard,
+// Protocol: one JSON line {token, cols, rows, alpine, command, ip}, then frames from the dashboard,
 // each 1 type byte + 2 length bytes (big endian) + payload: type 0 is input, type 1 a resize
 // (cols, rows as two big-endian uint16). Output flows back as raw bytes.
 
 type terminalHello struct {
-	Token  string `json:"token"`
-	Cols   uint16 `json:"cols"`
-	Rows   uint16 `json:"rows"`
-	Alpine bool   `json:"alpine"`
-	IP     string `json:"ip"`
+	Token   string `json:"token"`
+	Cols    uint16 `json:"cols"`
+	Rows    uint16 `json:"rows"`
+	Alpine  bool   `json:"alpine"`
+	Command string `json:"command"` // Alpine's shell command, prepared by the app after installing Alpine
+	IP      string `json:"ip"`
 }
 
 func serveTerminal(addr, token string) {
@@ -73,7 +74,11 @@ func terminal(c net.Conn, token string) {
 	// Interactive shells read $ENV, which defines `alpine`; for Alpine, run that alias.
 	cmd := exec.Command(*shell)
 	if hello.Alpine {
-		cmd = exec.Command(*shell, "-c", "[ -r \"$ENV\" ] && . \"$ENV\"\nalpine")
+		if hello.Command == "" {
+			io.WriteString(c, "Alpine isn't installed, so the terminal can't start.\r\n")
+			return
+		}
+		cmd = exec.Command(*shell, "-c", hello.Command)
 		s.command("alpine")
 	} else {
 		s.shell()
