@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://plhome.example/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/desktop/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/macropads/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/dock/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/mail/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/compare/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/faq/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/pt-br/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/pt-br/faq/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/guides/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/guides/getting-started/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/guides/apps/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/guides/remote-access/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/guides/media-automation/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/guides/files/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/guides/alpine-packages/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/guides/deploy/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/guides/domains/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/guides/mail/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/guides/ai/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/guides/customize/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/guides/mcp/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/guides/desktop/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/guides/wifi-repeater/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://plhome.example/guides/adguard/</loc><lastmod>2026-12-04</lastmod></url>
+</urlset>

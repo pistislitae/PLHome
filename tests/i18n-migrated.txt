@@ -1,0 +1,6 @@
+# Screens that must use the string catalogue (one repo-relative path per line).
+# Add a screen here only after every user-facing string in it is translated.
+app/src/main/java/dev/plhome/MainActivity.kt
+app/src/main/java/dev/plhome/SettingsActivity.kt
+app/src/main/java/dev/plhome/MobileUi.kt
+app/src/main/java/dev/plhome/LockActivity.kt
