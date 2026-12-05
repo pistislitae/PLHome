@@ -55,6 +55,33 @@ def call(token: str, method: str, path: str, body=None):
         raise SystemExit(f"GitHub API {method} {path} failed: HTTP {err.code} {detail}")
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Stop urllib from following the log redirect, so the token never reaches the storage host."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def fetch_job_log(token: str, job_id: int) -> str:
+    path = f"/repos/{REPO}/actions/jobs/{job_id}/logs"
+    opener = urllib.request.build_opener(_NoRedirect)
+    req = urllib.request.Request(API + path, headers={
+        "Authorization": "Bearer " + token,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "plhome-agent",
+    })
+    try:
+        with opener.open(req, timeout=60) as resp:
+            text = resp.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as err:
+        if err.code not in (301, 302, 307, 308):
+            return f"(log unavailable: HTTP {err.code})"
+        with urllib.request.urlopen(err.headers["Location"], timeout=120) as resp:
+            text = resp.read().decode("utf-8", "replace")
+    return text.replace(token, "[redacted]")
+
+
 def parse_inputs(pairs):
     inputs = {}
     for pair in pairs:
@@ -71,6 +98,7 @@ def main() -> int:
     parser.add_argument("--ref", default="main", help="branch or tag to run on (default: main)")
     parser.add_argument("--input", action="append", default=[], help="workflow input as key=value (repeatable)")
     parser.add_argument("--timeout", type=int, default=2400, help="seconds to wait for the run (default: 2400)")
+    parser.add_argument("--log-lines", type=int, default=120, help="log lines to show for a failed job (default: 120)")
     args = parser.parse_args()
 
     token = load_token()
@@ -103,11 +131,18 @@ def main() -> int:
         run = call(token, "GET", f"/repos/{REPO}/actions/runs/{run['id']}")
 
     print(f"conclusion: {run['conclusion']}")
+    failed = []
     for job in call(token, "GET", f"/repos/{REPO}/actions/runs/{run['id']}/jobs")["jobs"]:
         print(f"job {job['name']}: {job['conclusion']}")
         for step in job.get("steps", []):
             if step.get("conclusion") not in (None, "skipped"):
                 print(f"  step {step['number']:>2} {step['name']}: {step['conclusion']}")
+        if job.get("conclusion") == "failure":
+            failed.append(job)
+    for job in failed:
+        log = fetch_job_log(token, job["id"]).splitlines()
+        print(f"--- last {args.log_lines} lines of failed job '{job['name']}' ---")
+        print("\n".join(line.split(" ", 1)[-1] for line in log[-args.log_lines:]))
     return 0 if run["conclusion"] == "success" else 1
 
 

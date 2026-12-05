@@ -78,9 +78,6 @@ fi
 proot="$work/proot-build/src/proot"
 loader="$work/proot-build/src/loader/loader"
 
-say "== Alpine $ALPINE_VERSION (new installs)"
-minirootfs "$ALPINE_BRANCH" "$ALPINE_VERSION" "$work/rootfs" || exit 1
-
 # minirootfs <branch> <version> <dir>: download the Alpine minirootfs the app uses, check it against
 # Alpine's .sha256, and unpack it into <dir>.
 minirootfs() {
@@ -108,6 +105,9 @@ rewrite_repos() {
 }
 
 # guest runs a shell command the way Alpine.command() does: same proot flags, clean environment.
+say "== Alpine $ALPINE_VERSION (new installs)"
+minirootfs "$ALPINE_BRANCH" "$ALPINE_VERSION" "$work/rootfs" || exit 1
+
 guest_in() {
   local root=$1; shift
   PROOT_LOADER="$loader" PROOT_TMP_DIR="$work/ptmp" \
