@@ -28,8 +28,12 @@ jobs:
           set -euo pipefail
           src=docs/logo/plhome-mark-1024.png
           test -f "$src"
-          command -v magick >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null; }
-          resize() { magick "$src" -resize "$1x$1" -strip "$2"; }
+          # Ubuntu 24.04 ships ImageMagick 6 (convert); ImageMagick 7 (magick) when present.
+          if command -v magick >/dev/null; then im=magick; else
+            sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null
+            if command -v magick >/dev/null; then im=magick; else im=convert; fi
+          fi
+          resize() { "$im" "$src" -resize "$1x$1" -strip "$2"; }
           resize 512 docs/logo/plhome-mark-512.png
           resize 192 site/img/icon-192.png
           resize 180 site/img/apple-touch-icon.png
