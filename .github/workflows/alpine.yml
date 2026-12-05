@@ -16,13 +16,13 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: alpine-${{ github.ref }}-${{ matrix.arch }}
-  cancel-in-progress: true
-
 jobs:
   selftest:
     name: Alpine on ${{ matrix.arch }}
+    # Per job, because the workflow-level concurrency context cannot read the matrix.
+    concurrency:
+      group: alpine-${{ github.ref }}-${{ matrix.arch }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
