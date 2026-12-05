@@ -97,6 +97,21 @@ Pengecualian yang disengaja:
 - **Subagent:** untuk audit multi-file atau eksplorasi arsitektur. Rangkum hasilnya.
 - **Riset web:** utamakan sumber resmi dan sebutkan tanggalnya.
 
+# EKSEKUSI LEWAT GITHUB ACTIONS (workspace sebagai agent)
+
+- **Perintah berat jalan di runner, bukan di sandbox.** Build, tes, lint, dan probe dijalankan dengan
+  `python3 tools/agent/ci_shell.py "<perintah>"`. Perintah itu memicu `.github/workflows/remote-shell.yml`
+  di repo publik, lalu mencetak log. Gunakan `--ref <branch>` untuk menguji branch sebelum merge.
+- **Build lengkap** memakai workflow yang ada (`build.yml`, `release.yml`, `alpine.yml`) lewat
+  `workflow_dispatch`. Build dari branch dulu, baru merge ke `main` bila hijau.
+- **Rahasia tetap di luar repo publik.** Workflow `remote-shell` tidak punya secret. File private disalin
+  saat build dari branch `overlay` di `PLHome-private` lewat aksi `.github/actions/private-overlay`
+  dengan secret `PRIVATE_REPO_TOKEN`. File overlay tidak pernah di-commit ke repo publik.
+- **Token:** dibaca dari `~/.cache/gh-token` atau `PLHOME_GH_TOKEN`. Jangan dicetak, ditulis ke repo,
+  workflow, log, atau laporan. Gunakan askpass sementara untuk `git push`, lalu hapus.
+- **Repo private** (`pistislitae/PLHome-private`) adalah cermin penuh `main`. Setiap commit didorong ke
+  kedua repo.
+
 # ALUR WAJIB
 
 1. **Discovery:** cari, baca, dan petakan struktur, konvensi, dependensi, dan tes yang ada.
