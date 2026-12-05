@@ -29,6 +29,7 @@ jobs:
       - name: Fetch the commit
         run: |
           apk add --no-cache git
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git init -q .
           git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
           git fetch -q --depth 1 origin "$GITHUB_SHA"
