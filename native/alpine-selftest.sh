@@ -63,7 +63,9 @@ rm -rf proot-build && cp -r "proot-$PROOT_VERSION" proot-build
   for p in "$here"/patches/proot-*.patch; do patch -s -p1 -d .. < "$p" || exit 1; done
   export PROOT_UNBUNDLE_LOADER=/nonexistent
   export CPPFLAGS="${CPPFLAGS:-} -DARG_MAX=131072 -DVERSION=\\\"$PROOT_VERSION\\\""
-  make -j"$(nproc)" proot
+  # The 32-bit loader (for 32-bit guests) needs gcc multilib, which arm64 hosts lack. This test
+  # runs a 64-bit Alpine, so the 64-bit loader is the one that matters.
+  make -j"$(nproc)" HAS_LOADER_32BIT= proot
 ) >> "$log" 2>&1
 if [[ -x proot-build/src/proot && -x proot-build/src/loader/loader ]]; then
   say "PASS build proot"
