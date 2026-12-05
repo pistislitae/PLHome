@@ -1,0 +1,49 @@
+name: Logo
+
+# Makes the logo files the site and docs use from docs/logo/plhome-mark-1024.png, on a runner, then
+# commits the changed files back to the branch it runs on. Manual only. Uses the workflow's own token
+# (contents: write), no other secrets.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: logo-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  resize:
+    name: Resize the logo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Resize
+        run: |
+          set -euo pipefail
+          src=docs/logo/plhome-mark-1024.png
+          test -f "$src"
+          resize() { convert "$src" -resize "$1x$1" -strip "$2"; }
+          resize 512 docs/logo/plhome-mark-512.png
+          resize 192 site/img/icon-192.png
+          resize 180 site/img/apple-touch-icon.png
+          resize 32 site/img/favicon-32.png
+          file docs/logo/plhome-mark-512.png site/img/icon-192.png site/img/apple-touch-icon.png site/img/favicon-32.png
+
+      - name: Commit the resized logo
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/logo site/img
+          if git diff --cached --quiet; then
+            echo "Logo files already match."
+          else
+            git commit -m "Logo: resize plhome-mark-1024 for the site and docs"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
