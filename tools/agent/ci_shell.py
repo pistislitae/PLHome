@@ -60,6 +60,48 @@ def call(token: str, method: str, path: str, body=None, raw: bool = False):
         raise SystemExit(f"GitHub API {method} {path} failed: HTTP {err.code} {detail}")
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Stop urllib from following redirects, so the token is never sent to the storage host."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def fetch_log(token: str, path: str) -> str:
+    opener = urllib.request.build_opener(_NoRedirect)
+    req = urllib.request.Request(API + path, headers={
+        "Authorization": "Bearer " + token,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "plhome-agent",
+    })
+    try:
+        with opener.open(req, timeout=60) as resp:
+            return resp.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as err:
+        if err.code not in (301, 302, 307, 308):
+            raise SystemExit(f"GitHub API GET {path} failed: HTTP {err.code}")
+        location = err.headers["Location"]
+    # The redirect target is a signed URL; it must be fetched without the token.
+    with urllib.request.urlopen(location, timeout=120) as resp:
+        return resp.read().decode("utf-8", "replace")
+
+
+def trim_log(text: str) -> str:
+    """Keep only the command's own output: drop the runner's setup and post-job lines."""
+    lines = [re.sub(r"^\d{4}-\d\d-\d\dT[\d:.]+Z ", "", line) for line in text.splitlines()]
+    start = 0
+    for i, line in enumerate(lines):
+        if line.startswith("shell: "):
+            start = i + 1
+            while start < len(lines) and "##[endgroup]" not in lines[start]:
+                start += 1
+            start += 1
+            break
+    end = next((i for i, line in enumerate(lines) if line.startswith("Post job cleanup.")), len(lines))
+    return "\n".join(lines[start:end])
+
+
 def redact(text: str, token: str) -> str:
     text = text.replace(token, "[redacted]")
     return re.sub(r"(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})", "[redacted]", text)
@@ -100,8 +142,8 @@ def main() -> int:
 
     jobs = call(token, "GET", f"/repos/{REPO}/actions/runs/{run['id']}/jobs")["jobs"]
     for job in jobs:
-        log = call(token, "GET", f"/repos/{REPO}/actions/jobs/{job['id']}/logs", raw=True)
-        print(redact(log, token))
+        log = fetch_log(token, f"/repos/{REPO}/actions/jobs/{job['id']}/logs")
+        print(redact(trim_log(log), token))
 
     print(f"conclusion: {run['conclusion']}", file=sys.stderr)
     return 0 if run["conclusion"] == "success" else 1
