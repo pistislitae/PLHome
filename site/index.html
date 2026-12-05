@@ -29,6 +29,7 @@
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" as="image" href="/media/dashboard-overview.webp" fetchpriority="high">
+<link rel="stylesheet" href="/vendor/bulma/bulma.min.css">
 <link rel="stylesheet" href="/styles.css">
 <script src="/main.js" defer>
 </script>
@@ -337,7 +338,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="header">
+<header class="header navbar" role="banner">
 <div class="nav wrap">
 <a class="brand" href="/" aria-label="PLHome home">
 <img src="/img/plhome-mark.svg" width="32" height="32" alt="">PLHome<span class="beta">BETA</span>
@@ -372,7 +373,7 @@
 </h1>
 <p class="lead">PLHome runs Jellyfin, your files, web apps and local AI on the phone you already own. One APK, a web dashboard, no root.</p>
 <div class="actions">
-<a class="button primary" href="#download">Download for Android <span aria-hidden="true">↓</span>
+<a class="button is-primary" href="#download">Download for Android <span aria-hidden="true">↓</span>
 </a>
 <a class="button" href="#tour">Explore the dashboard <span aria-hidden="true">↗</span>
 </a>
@@ -1022,7 +1023,7 @@
 </div>
 <p class="fine" id="os-note">Choose your operating system and CPU. All four downloads stay available.</p>
 <div class="actions">
-<a class="button primary" href="https://github.com/pistislitae/PLHome/releases/tag/v0.9.8-beta">Get PLHome Desktop <span aria-hidden="true">↓</span>
+<a class="button is-primary" href="https://github.com/pistislitae/PLHome/releases/tag/v0.9.8-beta">Get PLHome Desktop <span aria-hidden="true">↓</span>
 </a>
 <a href="/desktop/">Webcam setup and platform notes <span aria-hidden="true">↗</span>
 </a>
@@ -1122,7 +1123,7 @@
 <h2>Give the old phone<br>something to do.</h2>
 <p>Android 10+, no root. Per-ABI APKs are about 50 to 60 MB and the universal APK is larger. Apps and AI models download separately.</p>
 <div class="actions">
-<a class="button primary" href="https://github.com/pistislitae/PLHome/releases/download/v0.9.8-beta/plhome-0.9.8-beta-arm64-v8a.apk">Download APK · ARM64 <span aria-hidden="true">↓</span>
+<a class="button is-primary" href="https://github.com/pistislitae/PLHome/releases/download/v0.9.8-beta/plhome-0.9.8-beta-arm64-v8a.apk">Download APK · ARM64 <span aria-hidden="true">↓</span>
 </a>
 <a class="button star-button" href="https://github.com/pistislitae/PLHome">★ Star on GitHub<span class="star-count" data-stars hidden></span>
 </a>
@@ -1216,7 +1217,7 @@
 </div>
 </section>
 </main>
-<footer class="wrap">
+<footer class="footer wrap">
 <div class="footer-top">
 <a class="brand" href="/">
 <img src="/img/plhome-mark.svg" width="28" height="28" alt="">PLHome</a>

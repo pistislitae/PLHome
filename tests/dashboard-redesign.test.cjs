@@ -82,7 +82,7 @@ test('module cards render all five update states and header Update all controls'
   const app = (id, name, update) => ({id, name, description: 'desc', port: 8000, kind: 'app', installed: true, enabled: true, state: 'running', update});
 
   const outBtn = modUpdateBtn(app('jellyfin', 'Jellyfin', {status: 'outdated', installedVersion: '10.10.6', availableVersion: '10.10.7'}), false);
-  assert.match(outBtn, /class="btn primary sm"/);
+  assert.match(outBtn, /class="button is-primary is-small"/);
   assert.doesNotMatch(outBtn, / disabled/);
   assert.match(outBtn, /10\.10\.6 → 10\.10\.7/);
 
@@ -96,14 +96,14 @@ test('module cards render all five update states and header Update all controls'
 
   const errApp = app('homeassistant', 'Home Assistant', {status: 'error', error: '<timeout>'});
   const errBtn = modUpdateBtn(errApp, false);
-  assert.match(errBtn, /class="btn warn sm"/);
+  assert.match(errBtn, /class="button is-warning is-small"/);
   assert.doesNotMatch(errBtn, / disabled/);
   setModules({job: {running: false}, core: [], apps: [errApp]});
   const errCard = modCard(errApp);
   assert.match(errCard, /Couldn't check for updates: &lt;timeout&gt;/);
 
   const unkBtn = modUpdateBtn(app('immich', 'Immich', {status: 'unknown'}), false);
-  assert.match(unkBtn, /class="btn sm"/);
+  assert.match(unkBtn, /class="button is-small"/);
   assert.doesNotMatch(unkBtn, / disabled/);
 
   const actsOut = renderModAppsActsMarkup({
