@@ -5,7 +5,8 @@ What changed in each PLHome release, newest first. Each release also has fuller 
 
 ## 0.9.9 beta
 
-- **Look:** the Android app, the dashboard and the website share Bulma's look: its primary teal,
+- **Look:** the Android app, the dashboard and the website share Bulma's look (wallpaper colours are
+  now off by default on Android 12+): its primary teal,
   link and status colours, its corner radii and semibold headings. The dashboard and website were
   already on Bulma; the phone screens now follow it.
 - **Alpine:** new installs get Alpine 3.25.0. An existing Alpine installation upgrades itself to
