@@ -132,7 +132,7 @@ object AppUpdates {
                 for (app in apkApps) {
                     onlineCache[app.id] = AppUpdatesCore.UpdateInfo(
                         status = AppUpdatesCore.STATUS_ERROR,
-                        error = "Alpine is not installed",
+                        error = "Alpine is still being set up",
                         checkedAt = nowSec,
                     )
                 }

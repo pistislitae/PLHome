@@ -56,7 +56,7 @@ class Paths(ctx: Context) {
      * ~/.mkshrc.
      */
     fun writeShellRc(alpineShell: String?, alpineRun: String?) {
-        val missing = "echo \"Alpine is not installed yet: install an app from the Apps screen.\""
+        val missing = "echo \"Alpine is still being set up (first start needs internet). Wait a minute, or restart the server to retry.\""
         trimHistory()
         shellRc.writeText(
             "alias alpine='${alpineShell ?: missing}'\n" +

@@ -219,18 +219,37 @@ class ServerService : Service() {
         super.onDestroy()
     }
 
+    private fun prepareApps(alpine: Alpine, paths: Paths) {
+        val apps = Apps(this, paths)
+        for (app in apps.installed()) for (key in app.images.keys) {
+            apps.imageDir(app, key).takeIf { it.isDirectory }?.let(alpine::prepareRootfs)
+        }
+    }
+
+    /** Installs Alpine on first start, then points the `alpine` alias at it. Runs off the main thread. */
+    private fun setUpAlpine(alpine: Alpine, paths: Paths) {
+        try {
+            alpine.ensure { line -> android.util.Log.i("PLHome", line) }
+            prepareApps(alpine, paths)
+            paths.writeShellRc(alpine.shellCommand(), alpine.shellPrefix())
+        } catch (e: Exception) {
+            android.util.Log.w("PLHome", "Alpine setup failed: ${e.message}")
+        }
+    }
+
     private fun launch() {
         val paths = Paths(this).also { it.ensure() }
         val alpine = Alpine(this, paths)
         if (alpine.installed) {
             alpine.refresh()
-            val apps = Apps(this, paths)
-            for (app in apps.installed()) for (key in app.images.keys) {
-                apps.imageDir(app, key).takeIf { it.isDirectory }?.let(alpine::prepareRootfs)
-            }
+            prepareApps(alpine, paths)
+            paths.writeShellRc(alpine.shellCommand(), alpine.shellPrefix())
+        } else {
+            // First start: the Alpine download is small, so set it up in the background and point
+            // the `alpine` alias at it once it is ready.
+            paths.writeShellRc(null, null)
+            Thread({ setUpAlpine(alpine, paths) }, "alpine-setup").apply { isDaemon = true; start() }
         }
-        if (alpine.installed) paths.writeShellRc(alpine.shellCommand(), alpine.shellPrefix())
-        else paths.writeShellRc(null, null)
         val cfg = Config(this)
         supervisor = Supervisor(paths, Services.enabled(this, paths, cfg)).also { it.start() }
         // tailscaled keeps its own state, but settings changed while it was off still need applying.
