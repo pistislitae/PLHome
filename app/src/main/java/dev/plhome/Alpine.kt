@@ -113,6 +113,45 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
     }
 
     /**
+     * Moves an installed rootfs to the Alpine release this app ships, the way Alpine documents a
+     * release upgrade: point the apk repositories at the new branch, `apk update`, `apk upgrade`.
+     * If the index cannot be fetched, the old repositories are restored, so the rootfs keeps
+     * working. Returns true when the release changed.
+     */
+    @Synchronized
+    fun upgradeRelease(log: (String) -> Unit): Boolean {
+        if (!installed) return false
+        val current = File(root, "etc/alpine-release").readText().trim()
+        if (!AlpineReleaseCore.isOlder(current, VERSION)) return false
+        val repos = File(root, "etc/apk/repositories")
+        val before = if (repos.exists()) repos.readText() else return false
+        val after = AlpineReleaseCore.repositoriesFor(before, BRANCH)
+        if (after == before) {
+            log("Alpine $current uses a repository layout this app cannot upgrade; leaving it as it is.")
+            return false
+        }
+        log("Upgrading Alpine $current to $VERSION…")
+        repos.writeText(after)
+        if (run("apk update", log) != 0) {
+            repos.writeText(before)
+            log("Alpine could not fetch the $VERSION package index; keeping $current for now.")
+            return false
+        }
+        if (run("apk upgrade --available", log) != 0) {
+            log("Alpine $VERSION upgrade did not finish; it will be retried on the next start.")
+            return false
+        }
+        val now = File(root, "etc/alpine-release").takeIf { it.exists() }?.readText()?.trim().orEmpty()
+        if (now != VERSION) {
+            log("Alpine reports $now after the upgrade; expected $VERSION.")
+            return false
+        }
+        log("Alpine $VERSION is ready")
+        refresh()
+        return true
+    }
+
+    /**
      * Runs a shell script inside Alpine, streaming output to [log]. Returns the exit code.
      * If an apk script fails with a TLS trust error (#28), the rootfs trust is repaired
      * ([repairTrust]) and the script runs once more.
@@ -332,8 +371,8 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
     }
 
     companion object {
-        private const val BRANCH = "3.24"
-        private const val VERSION = "3.24.2"
+        private const val BRANCH = "3.25"
+        private const val VERSION = "3.25.0"
 
         @Volatile
         private var cachedSeccomp: Boolean? = null

@@ -1,7 +1,9 @@
 name: Alpine
 
-# Runs the Alpine self-test on an arm64 runner (the phones' CPU). It builds the proot the app
-# ships and runs Alpine's apk, git, python and the linkat check inside an Alpine 3.24 rootfs.
+# Runs the Alpine self-test on each host architecture that has a native GitHub runner. It builds the
+# proot the app ships, installs Alpine 3.25 (new installs), upgrades an Alpine 3.24.2 rootfs to 3.25
+# the way the app does, and checks apk, git, python and the linkat path inside the guest.
+# armv7 has no native runner here; it is still only verified on a device.
 on:
   push:
     paths:
@@ -15,14 +17,22 @@ permissions:
   contents: read
 
 concurrency:
-  group: alpine-${{ github.ref }}
+  group: alpine-${{ github.ref }}-${{ matrix.arch }}
   cancel-in-progress: true
 
 jobs:
   selftest:
-    name: Alpine on arm64
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 30
+    name: Alpine on ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+          - arch: x86_64
+            runner: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 

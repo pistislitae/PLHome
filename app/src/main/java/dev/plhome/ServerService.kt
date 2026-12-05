@@ -237,6 +237,14 @@ class ServerService : Service() {
         }
     }
 
+    private fun upgradeAlpine(alpine: Alpine) {
+        try {
+            alpine.upgradeRelease { line -> android.util.Log.i("PLHome", line) }
+        } catch (e: Exception) {
+            android.util.Log.w("PLHome", "Alpine upgrade failed: ${e.message}")
+        }
+    }
+
     private fun launch() {
         val paths = Paths(this).also { it.ensure() }
         val alpine = Alpine(this, paths)
@@ -244,6 +252,8 @@ class ServerService : Service() {
             alpine.refresh()
             prepareApps(alpine, paths)
             paths.writeShellRc(alpine.shellCommand(), alpine.shellPrefix())
+            // Older installs move to the current Alpine release in the background (apk needs internet).
+            Thread({ upgradeAlpine(alpine) }, "alpine-upgrade").apply { isDaemon = true; start() }
         } else {
             // First start: the Alpine download is small, so set it up in the background and point
             // the `alpine` alias at it once it is ready.
