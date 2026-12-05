@@ -10,7 +10,6 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.view.View
 import java.io.File
-import java.util.Locale
 
 /** Phone settings, grouped by topic; edits happen in bottom sheets and apply when saved. */
 class SettingsActivity : MobileActivity() {
@@ -51,12 +50,10 @@ class SettingsActivity : MobileActivity() {
         // Language (applies to the phone app only; the web dashboard and help pages stay English)
         val language = design.group(page, getString(R.string.settings_language))
         language.item(design.listRow(Icon.Globe, getString(R.string.settings_language),
-            getString(R.string.settings_language_body), value = languageName(cfg.language)) {
+            getString(R.string.settings_language_body), value = getString(R.string.settings_language_english)) {
             val values = LocaleCore.offered
-            val follows = if (LocaleCore.pinned(cfg.language)) null else
-                getString(R.string.settings_language_follows, languageName(LocaleCore.effective(cfg.language, Locale.getDefault())))
-            design.choose(getString(R.string.settings_language), values.map { languageName(it) to null },
-                values.indexOf(cfg.language), follows) { i ->
+            design.choose(getString(R.string.settings_language), values.map { getString(R.string.settings_language_english) to null },
+                values.indexOf(LocaleCore.normalize(cfg.language))) { i ->
                 cfg.language = values[i]
                 ui.postDelayed({ recreate() }, 180)
             }
@@ -243,13 +240,6 @@ class SettingsActivity : MobileActivity() {
         val allowed = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
         background.setSupporting(if (allowed) getString(R.string.settings_battery_ok) else getString(R.string.settings_battery_action))
         backgroundPill.set(if (allowed) getString(R.string.settings_allowed) else getString(R.string.settings_action_needed), if (allowed) Tone.Success else Tone.Warning)
-    }
-
-    /** A language preference as the label shown in Settings. */
-    private fun languageName(pref: String): String = when (LocaleCore.normalize(pref)) {
-        LocaleCore.ENGLISH -> getString(R.string.settings_language_english)
-        LocaleCore.PORTUGUESE_BRAZIL -> getString(R.string.settings_language_portuguese)
-        else -> getString(R.string.settings_language_system)
     }
 
     /** "Immediately" or "After 5 minutes", for the lock-after sheet. */

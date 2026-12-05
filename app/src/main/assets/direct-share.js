@@ -29,34 +29,6 @@ const shareCopy = {
     saveError: 'Could not open the destination file. Choose another location and try again.',
     progress: '{bytes} of {total} · {rate}/s',
   },
-  'pt-BR': {
-    title: 'Compartilhamento direto',
-    lead: 'Envie arquivos entre navegadores na mesma rede. Os navegadores se conectam diretamente e criptografam cada transferência.',
-    create: 'Criar convite', join: 'Aceitar convite', disconnect: 'Desconectar', dashboard: 'Abrir painel',
-    inviteLabel: 'Link de convite de uso único', copy: 'Copiar link', copied: 'Convite copiado.',
-    copyManually: 'Selecione e copie o link de convite.',
-    https: 'Abra esta página em um endereço HTTPS confiável. Use seu proxy reverso HTTPS ou ative o endereço HTTPS privado do painel com o Tailscale.',
-    unsupported: 'Este navegador não aceita transferências diretas. Experimente um navegador atualizado.',
-    signIn: 'Entre no painel neste endereço e volte para criar um convite.',
-    inviteReady: 'Envie este link em particular para o outro dispositivo. O link expira em cinco minutos.',
-    inviteReceived: 'Aceite este convite para se conectar ao outro navegador.',
-    expired: 'Este convite expirou ou já foi usado. Peça um novo link.',
-    busy: 'Há convites abertos demais. Aguarde até que um convite expire e tente novamente.',
-    connecting: 'Buscando uma conexão direta entre os dispositivos…',
-    connected: 'Conexão direta e criptografada ativa.',
-    noPath: 'Não foi possível estabelecer uma conexão direta. Confira se os dispositivos estão na mesma rede e conseguem se comunicar.',
-    closed: 'Conexão encerrada. Crie um novo convite para se reconectar.',
-    offline: 'Não foi possível acessar o PLHome para concluir o pareamento. Tente um novo convite.',
-    protocol: 'A transferência foi interrompida. Reconecte para tentar novamente.',
-    sendTitle: 'Enviar arquivos', receiveTitle: 'Arquivo a receber', choose: 'Escolher arquivos', send: 'Enviar',
-    accept: 'Aceitar', decline: 'Recusar', download: 'Baixar {name}',
-    awaiting: 'Aguardando a confirmação do outro dispositivo…', finishing: 'Aguardando o outro dispositivo terminar de salvar…',
-    sent: 'Recebido pelo outro dispositivo.', declined: 'O outro dispositivo recusou este arquivo.',
-    saved: 'Arquivo salvo.', ready: 'Arquivo recebido e pronto para baixar.', downloadFirst: 'Baixe o arquivo anterior antes de aceitar este.',
-    tooLarge: 'Este navegador recebe arquivos de até {limit} cada. Experimente um navegador que possa salvar diretamente no disco.',
-    saveError: 'Não foi possível abrir o arquivo de destino. Escolha outro local e tente novamente.',
-    progress: '{bytes} de {total} · {rate}/s',
-  },
 };
 
 const channelName = 'plhome-direct-share-v1';
@@ -291,7 +263,7 @@ async function signalRequest(action, body = {}, {keepalive = false, signal} = {}
 }
 
 function directShare() {
-  const locale = /^pt(?:-|$)/i.test(navigator.language) ? 'pt-BR' : 'en';
+  const locale = 'en';
   const copy = (key, values = {}) => shareCopy[locale][key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
   const number = new Intl.NumberFormat(locale, {maximumFractionDigits: 1});
   const byId = id => document.getElementById(id);

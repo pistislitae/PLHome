@@ -63,12 +63,10 @@ enum class Trailing { None, Chevron, External }
 /**
  * Per-app language without AppCompat: a screen is built on a context whose configuration
  * carries the chosen locale, so every `getString` and layout inflation uses it.
- * "Follow the phone" returns the base context untouched.
  */
 object AppLocale {
     fun wrap(base: Context, pref: String): Context {
-        val tag = LocaleCore.tag(pref) ?: return base
-        val locale = Locale.forLanguageTag(tag)
+        val locale = LocaleCore.locale(LocaleCore.tag(pref))
         val config = Configuration()
         config.setLocale(locale)
         config.setLayoutDirection(locale)
@@ -1153,7 +1151,7 @@ open class MobileActivity : Activity() {
     protected lateinit var design: MobileUi
     private var appearance = ""
     private var dynamic = true
-    private var language = LocaleCore.SYSTEM
+    private var language = LocaleCore.DEFAULT
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase, Config(newBase).language))

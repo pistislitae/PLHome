@@ -2387,10 +2387,9 @@ function moduleAvatar(id) {
 }
 const moduleConnectionCopy = {
   en: {mosquitto: 'MQTT broker for Home Assistant, Zigbee2MQTT and other smart home devices.', mosquittoNote: 'Memory use grows with connected devices and queued messages.', connection: 'Connection details', host: 'Host', port: 'Port', user: 'Username', password: 'Default password', failed: 'Connection details are unavailable', close: 'Close'},
-  'pt-BR': {mosquitto: 'Broker MQTT para Home Assistant, Zigbee2MQTT e outros dispositivos de automação residencial.', mosquittoNote: 'O uso de memória aumenta com a quantidade de dispositivos conectados e mensagens na fila.', connection: 'Dados de conexão', host: 'Servidor', port: 'Porta', user: 'Usuário', password: 'Senha padrão', failed: 'Os dados de conexão não estão disponíveis', close: 'Fechar'},
 };
 function moduleConnectionLocale() {
-  return typeof navigator !== 'undefined' && /^pt(?:-|$)/i.test(navigator.language) ? 'pt-BR' : 'en';
+  return 'en';
 }
 async function showModuleConnection(id) {
   const locale = moduleConnectionLocale(), copy = moduleConnectionCopy[locale], host = hostFor();
@@ -5456,11 +5455,10 @@ function mpLookCss(r, url = id => id, fontName = id => 'mpfont-' + id) {
 const CHG = {}, INP = {};
 const moduleSearchCopy = {
   en: {label: 'Search modules', empty: 'No matching modules'},
-  'pt-BR': {label: 'Buscar módulos', empty: 'Nenhum módulo encontrado'},
 };
-const moduleSearchLocale = /^pt(?:-|$)/i.test(navigator.language) ? 'pt-BR' : 'en';
+const moduleSearchLocale = 'en';
 const moduleSearchText = moduleSearchCopy[moduleSearchLocale];
-const directShareLabel = {en: 'Direct Share', 'pt-BR': 'Compartilhamento direto'}[moduleSearchLocale];
+const directShareLabel = {en: 'Direct Share'}[moduleSearchLocale];
 const directShareLink = $('#directShareLink');
 directShareLink.lang = moduleSearchLocale;
 directShareLink.title = directShareLabel;

@@ -1,6 +1,6 @@
-// Localization guards: the English catalogue is the key set; Brazilian Portuguese must
-// translate every key without changing placeholders. Migrated screens must not carry
-// hardcoded UI text. See docs/i18n.md.
+// Localization guards: the English catalogue is the source and the key set. Other catalogues
+// (Indonesian, planned) must translate every key without changing placeholders. Migrated screens
+// must not carry hardcoded UI text. See docs/i18n.md.
 "use strict";
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
@@ -9,7 +9,6 @@ const path = require("node:path");
 
 const root = path.join(__dirname, "..");
 const EN = path.join(root, "app/src/main/res/values/strings.xml");
-const PT = path.join(root, "app/src/main/res/values-pt-rBR/strings.xml");
 
 function read(file) {
   return fs.readFileSync(file, "utf8");
@@ -74,23 +73,6 @@ test("plural guards allow locale-specific forms and require a fallback", () => {
   assert.throws(() => assertPluralCatalog(en, pl, "pl"), /needs an other form/);
 });
 
-test("Portuguese translates every English string", () => {
-  const en = catalog(read(EN)).strings;
-  const pt = catalog(read(PT)).strings;
-  const missing = [...en.keys()].filter((k) => !pt.has(k));
-  const extra = [...pt.keys()].filter((k) => !en.has(k));
-  assert.deepEqual(missing, [], `missing pt-BR strings: ${missing.join(", ")}`);
-  assert.deepEqual(extra, [], `unknown pt-BR strings: ${extra.join(", ")}`);
-  for (const [key, body] of pt) {
-    assert.ok(body.trim().length > 0, `${key} is empty`);
-    assert.deepEqual(placeholders(body), placeholders(en.get(key)), `${key} changed its placeholders`);
-  }
-});
-
-test("Portuguese plurals preserve arguments in the forms the locale uses", () => {
-  assertPluralCatalog(catalog(read(EN)).plurals, catalog(read(PT)).plurals, "pt-BR");
-});
-
 test("navigation uses the target activity as the selected tab identity", () => {
   const sourceDir = path.join(root, "app/src/main/java/dev/plhome");
   assert.match(read(path.join(sourceDir, "MobileUi.kt")), /val on = target == selected/);
@@ -102,10 +84,10 @@ test("navigation uses the target activity as the selected tab identity", () => {
 test("language preference only offers shipped catalogues", () => {
   const core = read(path.join(root, "app/src/main/java/dev/plhome/LocaleCore.kt"));
   const config = read(path.join(root, "app/src/main/java/dev/plhome/Config.kt"));
-  assert.match(core, /val offered = listOf\(SYSTEM, ENGLISH, PORTUGUESE_BRAZIL\)/);
+  assert.match(core, /val offered = listOf\(ENGLISH\)/);
   assert.match(core, /const val DEFAULT = ENGLISH/);
   assert.match(config, /prefs\.getString\("language", LocaleCore\.DEFAULT\)/);
-  assert.ok(fs.existsSync(PT), "values-pt-rBR/strings.xml is missing");
+  assert.ok(!fs.existsSync(path.join(root, "app/src/main/res/values-pt-rBR")), "Portuguese catalogue must stay removed");
 });
 
 test("migrated screens carry no hardcoded UI text", () => {
@@ -143,21 +125,13 @@ test("migrated screens carry no hardcoded UI text", () => {
   }
 });
 
-test("website locale routes expose a scalable language selector", () => {
-  const pages = [
-    ["site/index.html", 'lang="en"', 'href="/pt-br/"'],
-    ["site/faq/index.html", 'lang="en"', 'href="/pt-br/faq/"'],
-    ["site/pt-br/index.html", 'lang="pt-BR"', 'href="/"'],
-    ["site/pt-br/faq/index.html", 'lang="pt-BR"', 'href="/faq/"'],
-  ];
-  for (const [file, language, alternate] of pages) {
+
+test("website is English only: no Portuguese routes or language switcher", () => {
+  assert.ok(!fs.existsSync(path.join(root, "site/pt-br")), "site/pt-br must stay removed");
+  for (const file of ["site/index.html", "site/faq/index.html"]) {
     const html = read(path.join(root, file));
-    assert.ok(html.includes(`<html ${language}`), `${file} has wrong document language`);
-    assert.match(html, /class="nav-language"/, `${file} has no language selector`);
-    assert.ok(html.includes(alternate), `${file} does not link to its alternate locale`);
+    assert.ok(html.includes('<html lang="en"'), `${file} has wrong document language`);
+    assert.doesNotMatch(html, /hreflang="pt/i, `${file} still declares a Portuguese alternate`);
+    assert.doesNotMatch(html, /pt-br|Português/i, `${file} still links Portuguese`);
   }
-  const englishFaq = read(path.join(root, "site/faq/index.html"));
-  const portugueseFaq = read(path.join(root, "site/pt-br/faq/index.html"));
-  assert.doesNotMatch(englishFaq, /Is PLHome available in Portuguese/i);
-  assert.doesNotMatch(portugueseFaq, /O PLHome está disponível em português/i);
 });

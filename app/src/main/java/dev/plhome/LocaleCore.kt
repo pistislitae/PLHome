@@ -5,57 +5,30 @@ import java.util.Locale
 /**
  * The language preference, kept free of Android so it can be unit tested.
  *
- * "system" follows the phone (any Portuguese phone gets Brazilian Portuguese until a
- * pt-PT catalogue exists); "en" and "pt-BR" pin the app language. [tag] returns the
- * BCP-47 tag to apply, or null when the phone's own locale should be used.
+ * English is the only catalogue for now and the default for every phone. Older settings
+ * ("system", "pt-BR", anything unknown) all resolve to English. Indonesian is planned: when
+ * its catalogue ships, add it to [offered] and to [normalize]. [tag] returns the BCP-47 tag
+ * to apply over the phone's own locale.
  */
 object LocaleCore {
-    const val SYSTEM = "system"
     const val ENGLISH = "en"
-    const val PORTUGUESE_BRAZIL = "pt-BR"
     const val DEFAULT = ENGLISH
 
     /** Values stored in [Config.language], in the order the Settings sheet shows them. */
-    val offered = listOf(SYSTEM, ENGLISH, PORTUGUESE_BRAZIL)
+    val offered = listOf(ENGLISH)
 
-    /** Maps stored or hand-typed values to one of [offered]; anything unknown follows the phone. */
-    fun normalize(pref: String?): String {
-        val value = pref?.trim()?.lowercase(Locale.ROOT).orEmpty()
-        return when {
-            value.isEmpty() || value == "system" || value == "auto" || value == "default" -> SYSTEM
-            value == "en" || value.startsWith("en-") || value.startsWith("en_") -> ENGLISH
-            value == "pt" || value.startsWith("pt-") || value.startsWith("pt_") ||
-                value == "portugues" || value == "português" -> PORTUGUESE_BRAZIL
-            else -> SYSTEM
-        }
-    }
+    /** Maps any stored or hand-typed value to one of [offered]. */
+    fun normalize(pref: String?): String = ENGLISH
 
-    /** The language tag to apply over the phone's own locale, or null to follow the phone. */
-    fun tag(pref: String?): String? = when (normalize(pref)) {
-        ENGLISH -> "en"
-        PORTUGUESE_BRAZIL -> "pt-BR"
-        else -> null
-    }
-
-    /** True when [pref] pins a language, false when it follows the phone. */
-    fun pinned(pref: String?): Boolean = normalize(pref) != SYSTEM
+    /** The language tag to apply over the phone's own locale. */
+    fun tag(pref: String?): String = normalize(pref)
 
     /** Whether [tag] is a language this app ships a catalogue for. */
     fun supported(tag: String?): Boolean {
         val language = tag?.substringBefore('-')?.lowercase(Locale.ROOT) ?: return false
-        return language == "en" || language == "pt"
+        return language == ENGLISH
     }
 
-    /**
-     * The catalogue Android will end up using for [pref] on a phone set to [system].
-     * Used by settings and tests to explain what "System" means on this phone.
-     */
-    fun effective(pref: String?, system: Locale): String {
-        val normalized = normalize(pref)
-        if (normalized != SYSTEM) return normalized
-        return if (system.language.equals("pt", ignoreCase = true)) PORTUGUESE_BRAZIL else ENGLISH
-    }
-
-    /** A Locale for [tag], or null when following the phone. */
-    fun locale(tag: String?): Locale? = tag?.let(Locale::forLanguageTag)
+    /** A Locale for [tag]. */
+    fun locale(tag: String?): Locale = Locale.forLanguageTag(tag ?: ENGLISH)
 }

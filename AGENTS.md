@@ -23,7 +23,7 @@ Gunakan tool sesuai kebutuhan. Jangan hanya menulis dan menjalankan shell.
   - `tests/`: tes Node dan mock dashboard di `tests/dashboard-mock/`
   - `native/`: skrip build dan patch native
   - `desktop/`: companion desktop (Rust)
-  - `site/`: website statis (EN + PT-BR)
+  - `site/`: website statis (English; Indonesian planned)
   - `docs/`: panduan, rilis, dan dokumen keamanan
 - **Perintah:**
   - install (dev): `tools/setup-dev.sh`, lalu `source tools/dev.sh`
@@ -145,8 +145,9 @@ Pengecualian yang disengaja:
   picu cek di background.
 - **Penambahan modul:** update driver wajib ada. Jangan menambah cabang `if (app.id == ...)` di
   `AppUpdates.kt`, `Dashboard.kt`, atau `ServerService.kt`.
-- **i18n:** setiap string UI baru harus ada di `values/strings.xml` dan `values-pt-rBR/strings.xml` pada
-  perubahan yang sama. Website dan dashboard juga dalam EN dan PT-BR. Baca `docs/i18n.md`.
+- **i18n:** bahasa utama dan default adalah EN. Setiap string UI baru masuk ke `values/strings.xml` pada
+  perubahan yang sama. Bahasa Indonesia direncanakan setelah katalog EN lengkap. PT-BR sudah dihapus. Baca
+  `docs/i18n.md`.
 - **Sinkronisasi:** jika mengubah `apps.json`, `media-stack.sh`, atau endpoint modul, sinkronkan
   `resources.json`, `README.md`, `site/index.html`, dan `tests/dashboard-mock/`.
 - **Pembaruan aplikasi:** `Updater.kt` memeriksa package name dan signing key. Konstanta `REPO` masih

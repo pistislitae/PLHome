@@ -131,21 +131,21 @@ test('the README and the website link to exactly the files a complete release mu
   }
 });
 
-test('the Portuguese routes offer the APKs tracked by release automation', async () => {
+test('the public pages offer the APKs tracked by release automation', async () => {
   const {documented, expectedAssets, rewrite} = await load();
   const root = path.resolve(__dirname, '..');
   const version = documented(root);
-  const homepage = fs.readFileSync(path.join(root, 'site/pt-br/index.html'), 'utf8');
-  const faq = fs.readFileSync(path.join(root, 'site/pt-br/faq/index.html'), 'utf8');
-  assert.match(homepage, /id="baixar"/);
-  assert.match(faq, /href="\/pt-br\/#baixar"/);
+  const homepage = fs.readFileSync(path.join(root, 'site/index.html'), 'utf8');
+  const faq = fs.readFileSync(path.join(root, 'site/faq/index.html'), 'utf8');
+  assert.match(homepage, /id="download"/);
+  assert.match(faq, /href="\/#download"/);
   assert.doesNotMatch(homepage + faq, /releases\/latest/);
   const apkLinks = text => [...text.matchAll(/releases\/download\/(v[^/]+)\/([^"\s<]+\.apk)/g)]
     .map(([, tag, apk]) => `${tag}/${apk}`).sort();
   const expectedLinks = name => expectedAssets(name).filter(asset => asset.endsWith('.apk'))
     .map(asset => `v${name}/${asset}`).sort();
   assert.deepEqual(apkLinks(homepage), expectedLinks(version.name));
-  const rewritten = rewrite('site/pt-br/index.html', homepage, version.number, '1.2.3', '2026-12-02');
+  const rewritten = rewrite('site/index.html', homepage, version.number, '1.2.3', '2026-12-02');
   assert.deepEqual(apkLinks(rewritten), expectedLinks('1.2.3-beta'));
 });
 

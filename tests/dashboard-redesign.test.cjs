@@ -37,15 +37,15 @@ test('the Mosquitto card localizes connection details and reads them on demand',
   const dialog = {showModal() { this.open = true; }};
   const ctx = vm.createContext({
     esc: s => String(s ?? '').replaceAll('<', '&lt;'), icon: () => '', badge: () => '', GUIDES: {},
-    hostFor: () => 'remote-phone.local', toast: message => errors.push(message), navigator: {language: 'pt-BR'},
+    hostFor: () => 'remote-phone.local', toast: message => errors.push(message), navigator: {language: 'en-US'},
     api: async path => { requests.push(path); return {port: 18830, username: 'plhome', password: '<secret>'}; },
     $: selector => selector === '#modal' ? dialog : form,
   });
   vm.runInContext(script.slice(start, end), ctx);
   const card = vm.runInContext(`modules = {job: {running: false}}; modCard({id: 'mosquitto', name: 'Eclipse Mosquitto',
     kind: 'app', installed: true, enabled: true, port: 18830, openable: false, hasConnection: true})`, ctx);
-  assert.match(card, /Broker MQTT.*automação residencial/);
-  assert.match(card, /Dados de conexão/);
+  assert.match(card, /MQTT broker for Home Assistant.*smart home devices/);
+  assert.match(card, /Connection details/);
   assert.doesNotMatch(card, />Open</);
   assert.deepEqual(requests, []);
   const action = script.slice(script.indexOf('  modConnection: b =>'), script.indexOf('  async updateMod(b)'));
@@ -53,7 +53,7 @@ test('the Mosquitto card localizes connection details and reads them on demand',
   assert.deepEqual(requests, ['modules/mosquitto/connection']);
   assert.equal(dialog.open, true);
   assert.match(form.innerHTML, /remote-phone\.local/);
-  assert.match(form.innerHTML, /Senha padrão/);
+  assert.match(form.innerHTML, /Default password/);
   assert.match(form.innerHTML, /&lt;secret>/);
   assert.deepEqual(errors, []);
   dialog.onclose();
