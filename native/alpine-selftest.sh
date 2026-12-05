@@ -12,8 +12,8 @@
 # covered; that still needs a phone or emulator.
 set -uo pipefail
 
-PROOT_VERSION="${PROOT_VERSION:-5.1.107.95}"
-PROOT_SHA256="${PROOT_SHA256:-f76716a9531c25be6f0bf7eb21003f0ebec3f832085a7fc233c3f475e75e4bf5}"
+PROOT_VERSION="${PROOT_VERSION:-5.1.107.104}"
+PROOT_SHA256="${PROOT_SHA256:-9d9d0901d6838c4f8d09240c69c40417e59c13dd836f77c12cfdb74ab97665dd}"
 ALPINE_BRANCH="${ALPINE_BRANCH:-3.25}"
 ALPINE_VERSION="${ALPINE_VERSION:-3.25.0}"
 # The release an existing install may still have: the test upgrades it to ALPINE_VERSION.
