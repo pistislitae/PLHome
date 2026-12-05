@@ -21,6 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Private overlay
+        uses: ./.github/actions/private-overlay
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
 
       - uses: actions/setup-java@v4
         with:
@@ -45,6 +49,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Private overlay
+        uses: ./.github/actions/private-overlay
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
 
       - uses: actions/setup-java@v4
         with:

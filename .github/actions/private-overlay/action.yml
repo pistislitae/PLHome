@@ -1,0 +1,38 @@
+name: Private overlay
+description: >
+  Copies the overlay branch of the private PLHome repository into the checkout so a build
+  can read private inputs. Does nothing when no token is given. Overlay files are never
+  committed to this repository, and an overlay file may not replace a tracked file.
+
+inputs:
+  token:
+    description: Read-only token for the private repository (secret PRIVATE_REPO_TOKEN).
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Copy the private overlay
+      if: inputs.token != ''
+      shell: bash
+      env:
+        OVERLAY_TOKEN: ${{ inputs.token }}
+      run: |
+        set -euo pipefail
+        tmp="$RUNNER_TEMP/plhome-overlay"
+        rm -rf "$tmp"
+        git clone --depth 1 --branch overlay --quiet \
+          "https://x-access-token:${OVERLAY_TOKEN}@github.com/pistislitae/PLHome-private.git" "$tmp"
+        rm -rf "$tmp/.git" "$tmp/README.md"
+        while IFS= read -r -d '' f; do
+          rel="${f#./}"
+          if git -C "$GITHUB_WORKSPACE" ls-files --error-unmatch -- "$rel" >/dev/null 2>&1; then
+            echo "::error::overlay file $rel would replace a tracked file"
+            exit 1
+          fi
+          mkdir -p "$GITHUB_WORKSPACE/$(dirname "$rel")"
+          cp "$tmp/$rel" "$GITHUB_WORKSPACE/$rel"
+        done < <(cd "$tmp" && find . -type f -print0)
+        rm -rf "$tmp"
+        echo "private overlay copied into the workspace"
