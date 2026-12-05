@@ -559,7 +559,7 @@ class MobileUi(val activity: Activity) {
     }
 
     private fun paintSegment(t: TextView, i: Int, n: Int, on: Boolean) {
-        val r = Shape.FULL
+        val r = Shape.SM
         val left = if (i == 0) r else 0
         val right = if (i == n - 1) r else 0
         fun seg(color: Int) = GradientDrawable().apply {
@@ -646,7 +646,7 @@ class MobileUi(val activity: Activity) {
 
     /** A status pill: a coloured dot and a short label on a tonal container. */
     fun pill(value: String = "", tone: Tone = Tone.Neutral): Pill {
-        val bg = shape(containerOf(tone), Shape.FULL)
+        val bg = shape(containerOf(tone), Shape.SM)
         val dot = oval(accentOf(tone))
         val v = row().apply { background = bg; setPadding(dp(10), dp(4), dp(12), dp(4)) }
         v.addView(View(activity).apply { background = dot; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, lp(dp(8), dp(8), end = 6))
@@ -1121,7 +1121,7 @@ class UiButton(ctx: Context, private val ui: MobileUi, private val large: Boolea
     fun paint(bg: Int, fg: Int, stroke: Int? = null) {
         this.fg = fg
         val inset = ui.dp(if (large) 4 else 4)
-        val radius = Shape.FULL
+        val radius = Shape.SM
         val content = InsetDrawable(ui.shape(bg, radius, stroke), 0, inset, 0, inset)
         val mask = InsetDrawable(ui.shape(Color.WHITE, radius), 0, inset, 0, inset)
         background = RippleDrawable(ColorStateList.valueOf(ui.p.alpha(fg, 0.14f)), content, mask)

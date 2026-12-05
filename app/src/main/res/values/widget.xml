@@ -2,14 +2,14 @@
 <!-- Home-screen widget palette. Before Android 12 the widgets use this calm dark scheme;
      values-v31 and values-night-v31 switch to the wallpaper's Material You colours. -->
 <resources>
-    <color name="widget_surface">#F2111518</color>
-    <color name="widget_surface_variant">#FF1E262B</color>
-    <color name="widget_on_surface">#FFEDF2F3</color>
-    <color name="widget_on_surface_variant">#FF9AA7AD</color>
-    <color name="widget_accent">#FF78E0C5</color>
-    <color name="widget_on_accent">#FF00382D</color>
-    <color name="widget_accent_container">#FF1F3D37</color>
-    <color name="widget_on_accent_container">#FFB5F2E1</color>
+    <color name="widget_surface">#F2101114</color>
+    <color name="widget_surface_variant">#FF1E2026</color>
+    <color name="widget_on_surface">#FFF0F1F5</color>
+    <color name="widget_on_surface_variant">#FFA0A8B8</color>
+    <color name="widget_accent">#FF00D1B2</color>
+    <color name="widget_on_accent">#FF0A0A0A</color>
+    <color name="widget_accent_container">#FF003D33</color>
+    <color name="widget_on_accent_container">#FFB3FFF0</color>
     <dimen name="widget_radius">24dp</dimen>
     <dimen name="widget_inner_radius">16dp</dimen>
     <string name="widget_status_label">PLHome status</string>

@@ -86,33 +86,41 @@ data class Palette(
             )
         }
 
-        private fun curatedDark() = Palette(
-            dark = true,
-            background = c("#0E1415"), surfaceLowest = c("#090F10"), surfaceLow = c("#161D1E"),
-            surfaceContainer = c("#1A2122"), surfaceHigh = c("#242B2C"), surfaceHighest = c("#2F3637"),
-            onSurface = c("#DEE4E3"), onSurfaceVariant = c("#BEC9C6"), outline = c("#889390"), outlineVariant = c("#3F4947"),
-            primary = c("#7DD8C0"), onPrimary = c("#00382D"), primaryContainer = c("#005142"), onPrimaryContainer = c("#99F5DB"),
-            secondary = c("#B1CCC3"), secondaryContainer = c("#334B44"), onSecondaryContainer = c("#CDE8DF"),
-            tertiary = c("#A9CBE5"), tertiaryContainer = c("#284B61"), onTertiaryContainer = c("#C8E6FF"),
-            error = c("#FFB4AB"), onError = c("#690005"), errorContainer = c("#93000A"), onErrorContainer = c("#FFDAD6"),
-            success = c("#86D993"), successContainer = c("#0F5223"), onSuccessContainer = c("#A2F5AD"),
-            warning = c("#F5BF6B"), warningContainer = c("#5C4300"), onWarningContainer = c("#FFDEA8"),
-            inverseSurface = c("#DEE4E3"), inverseOnSurface = c("#2B3231"), inversePrimary = c("#006B58"),
-        )
+        /** The dashboard's dark theme with Bulma's primary, link and info colours. */
+        private fun curatedDark(): Palette = with(BulmaCore) {
+            val d = Dark
+            Palette(
+                dark = true,
+                background = d.background, surfaceLowest = d.surfaceLowest, surfaceLow = d.surface,
+                surfaceContainer = d.surfaceContainer, surfaceHigh = d.surfaceHigh, surfaceHighest = d.line,
+                onSurface = d.text, onSurfaceVariant = d.muted, outline = d.outline, outlineVariant = d.line,
+                primary = PRIMARY, onPrimary = ON_PRIMARY, primaryContainer = hsl(171f, 1f, 0.16f), onPrimaryContainer = hsl(171f, 1f, 0.85f),
+                secondary = LINK, secondaryContainer = hsl(233f, 0.35f, 0.22f), onSecondaryContainer = hsl(233f, 1f, 0.92f),
+                tertiary = INFO, tertiaryContainer = hsl(198f, 0.5f, 0.2f), onTertiaryContainer = hsl(198f, 1f, 0.9f),
+                error = d.bad, onError = 0xFF3D0606.toInt(), errorContainer = 0xFF5C1A1A.toInt(), onErrorContainer = 0xFFFDE2E2.toInt(),
+                success = d.ok, successContainer = 0xFF0F3D25.toInt(), onSuccessContainer = 0xFFC8F7D8.toInt(),
+                warning = d.warn, warningContainer = 0xFF4A3500.toInt(), onWarningContainer = 0xFFFFE9B3.toInt(),
+                inverseSurface = d.text, inverseOnSurface = d.background, inversePrimary = PRIMARY,
+            )
+        }
 
-        private fun curatedLight() = Palette(
-            dark = false,
-            background = c("#F5FAF8"), surfaceLowest = c("#FFFFFF"), surfaceLow = c("#EFF5F2"),
-            surfaceContainer = c("#E9EFEC"), surfaceHigh = c("#E3EAE7"), surfaceHighest = c("#DEE4E1"),
-            onSurface = c("#171D1C"), onSurfaceVariant = c("#3F4947"), outline = c("#6F7977"), outlineVariant = c("#BEC9C6"),
-            primary = c("#006B58"), onPrimary = c("#FFFFFF"), primaryContainer = c("#9EF2DA"), onPrimaryContainer = c("#002019"),
-            secondary = c("#4A635C"), secondaryContainer = c("#CDE8DF"), onSecondaryContainer = c("#06201A"),
-            tertiary = c("#42637A"), tertiaryContainer = c("#C8E6FF"), onTertiaryContainer = c("#001E2F"),
-            error = c("#BA1A1A"), onError = c("#FFFFFF"), errorContainer = c("#FFDAD6"), onErrorContainer = c("#410002"),
-            success = c("#1B6D2F"), successContainer = c("#A4F4AE"), onSuccessContainer = c("#002109"),
-            warning = c("#7C5800"), warningContainer = c("#FFDEA8"), onWarningContainer = c("#271900"),
-            inverseSurface = c("#2B3231"), inverseOnSurface = c("#ECF2EF"), inversePrimary = c("#7DD8C0"),
-        )
+        /** The dashboard's light theme with Bulma's primary, link and info colours. */
+        private fun curatedLight(): Palette = with(BulmaCore) {
+            val l = Light
+            Palette(
+                dark = false,
+                background = l.background, surfaceLowest = l.surface, surfaceLow = l.surfaceLow,
+                surfaceContainer = l.surfaceContainer, surfaceHigh = l.surfaceHigh, surfaceHighest = l.surfaceHighest,
+                onSurface = l.text, onSurfaceVariant = l.muted, outline = l.outline, outlineVariant = l.surfaceHighest,
+                primary = PRIMARY, onPrimary = ON_PRIMARY, primaryContainer = hsl(171f, 1f, 0.9f), onPrimaryContainer = hsl(171f, 1f, 0.11f),
+                secondary = hsl(233f, 0.5f, 0.5f), secondaryContainer = hsl(233f, 0.6f, 0.92f), onSecondaryContainer = hsl(233f, 0.8f, 0.2f),
+                tertiary = hsl(198f, 1f, 0.35f), tertiaryContainer = hsl(198f, 1f, 0.92f), onTertiaryContainer = hsl(198f, 1f, 0.15f),
+                error = l.bad, onError = 0xFFFFFFFF.toInt(), errorContainer = 0xFFFDE4E4.toInt(), onErrorContainer = 0xFF5C0A0A.toInt(),
+                success = l.ok, successContainer = 0xFFD8F5E2.toInt(), onSuccessContainer = 0xFF0B3D1F.toInt(),
+                warning = l.warn, warningContainer = 0xFFFFEACC.toInt(), onWarningContainer = 0xFF4A2000.toInt(),
+                inverseSurface = l.text, inverseOnSurface = l.background, inversePrimary = PRIMARY,
+            )
+        }
 
         /**
          * Material 3 role mapping onto the Android 12 system palette. Its steps are tones
@@ -183,10 +191,10 @@ data class Palette(
 
 /** Material 3 type scale: size (sp), weight, line height (sp) and tracking. */
 enum class TypeStyle(val size: Float, val weight: Int, val line: Float, val tracking: Float = 0f) {
-    DisplaySmall(36f, 400, 44f),
-    HeadlineMedium(28f, 400, 36f),
-    HeadlineSmall(24f, 400, 32f),
-    TitleLarge(22f, 400, 28f),
+    DisplaySmall(36f, 600, 44f),
+    HeadlineMedium(28f, 600, 36f),
+    HeadlineSmall(24f, 600, 32f),
+    TitleLarge(22f, 600, 28f),
     TitleMedium(16f, 500, 24f, 0.009f),
     TitleSmall(14f, 500, 20f, 0.007f),
     BodyLarge(16f, 400, 24f, 0.03f),
@@ -202,11 +210,14 @@ enum class TypeStyle(val size: Float, val weight: Int, val line: Float, val trac
 
 /** Corner radii in dp. */
 object Shape {
+    /** Bulma's small radius. */
     const val XS = 4
-    const val SM = 8
-    const val MD = 12
-    const val LG = 16
-    const val XL = 28
+    /** Bulma's default radius: buttons, tags, inputs. */
+    const val SM = 6
+    const val MD = 8
+    /** Bulma's large radius: boxes and cards. */
+    const val LG = 12
+    const val XL = 16
     const val FULL = 999
 }
 

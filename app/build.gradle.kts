@@ -42,8 +42,8 @@ android {
         minSdk = 29
         targetSdk = 36
         // Reserve ten Android version codes per release (0.9.8 = 9080, 0.9.9 = 9090).
-        versionCode = 9080
-        versionName = "0.9.8-beta"
+        versionCode = 9090
+        versionName = "0.9.9-beta"
         testInstrumentationRunner = "dev.plhome.CameraHardwareTest"
     }
 

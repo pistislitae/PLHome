@@ -3,6 +3,21 @@
 What changed in each PLHome release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/sudiptacmd/homedroid/releases).
 
+## 0.9.9 beta
+
+- **Look:** the Android app, the dashboard and the website share Bulma's look: its primary teal,
+  link and status colours, its corner radii and semibold headings. The dashboard and website were
+  already on Bulma; the phone screens now follow it.
+- **Alpine:** new installs get Alpine 3.25.0. An existing Alpine installation upgrades itself to
+  3.25 when the server starts, and falls back to its old repositories if the new index can't be
+  fetched.
+- **Terminal:** the "Alpine is not installed yet" message is gone after a first start.
+- **PRoot:** updated to 5.1.107.104, with PLHome's patches rebased. Android's per-network default
+  routes are reported in the main table, so torrent clients see the network as online.
+- **Language:** the interface is English. Portuguese has been removed; Indonesian is planned.
+
+See the [0.9.9 release notes](docs/releases/v0.9.9-beta.md).
+
 ## 0.9.8 beta
 
 - **Direct Share:** pair browsers with a one-time invitation and send files over an encrypted,
