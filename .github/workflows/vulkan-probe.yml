@@ -1,0 +1,63 @@
+name: Vulkan probe
+
+# Builds native/vulkan-probe (the Vulkan version probe and the device diagnostic) for arm64-v8a
+# and the build machine. The build machine runs the probe against Mesa's software Vulkan driver
+# (lavapipe) to check its output. The phone run is done by hand with native/vulkan-probe/diag.sh.
+on:
+  push:
+    paths: [native/vulkan-probe/**, .github/workflows/vulkan-probe.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install NDK and the software Vulkan driver
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;30.0.16248370" > /dev/null
+          echo "NDK=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
+          sudo apt-get install -y mesa-vulkan-drivers > /dev/null
+
+      - name: Fetch the Vulkan headers (same pin as native/build-llama.sh)
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 --branch vulkan-sdk-1.4.363.0 https://github.com/KhronosGroup/Vulkan-Headers.git vulkan-headers
+          got=$(git -C vulkan-headers rev-parse HEAD)
+          test "$got" = "6802bb4733b63ed5efd3adb308a6c885ef180ea1" || { echo "Vulkan-Headers is $got" >&2; exit 1; }
+
+      - name: Build for arm64-v8a and for the build machine
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          clang="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang"
+          "$clang" -fPIE -pie -Wall -Wextra -Werror -I vulkan-headers/include \
+            -o out/plhome-vulkan-probe-arm64-v8a native/vulkan-probe/probe.c -ldl
+          # ELF e_machine sits at byte 18; 0xB7 (AArch64) reads as "00b7" in little-endian u16.
+          od -An -tx2 -j18 -N2 out/plhome-vulkan-probe-arm64-v8a | grep -q 00b7
+          cc -Wall -Wextra -Werror -I vulkan-headers/include \
+            -o out/plhome-vulkan-probe-host native/vulkan-probe/probe.c -ldl
+
+      - name: Run the host build against the software driver
+        run: |
+          set -euo pipefail
+          ./out/plhome-vulkan-probe-host | tee probe-host.txt
+          grep -q "loader (vkEnumerateInstanceVersion)" probe-host.txt
+          grep -q "device apiVersion" probe-host.txt
+          grep -q -i "llvmpipe\|lavapipe" probe-host.txt
+
+      - name: Lint the diagnostic script
+        run: shellcheck native/vulkan-probe/diag.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vulkan-probe
+          path: |
+            out/plhome-vulkan-probe-arm64-v8a
+            native/vulkan-probe/diag.sh
+            probe-host.txt
