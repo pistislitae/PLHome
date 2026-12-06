@@ -38,7 +38,9 @@ static void print_gate(const char *what, uint32_t version) {
 }
 
 int main(void) {
+    // Android ships libvulkan.so; desktop Linux ships only the versioned libvulkan.so.1.
     void *lib = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
+    if (!lib) lib = dlopen("libvulkan.so.1", RTLD_NOW | RTLD_LOCAL);
     if (!lib) {
         printf("dlopen(libvulkan.so) failed: %s\n", dlerror());
         return 2;
