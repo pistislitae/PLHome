@@ -71,10 +71,10 @@ int main(void) {
         printf("loader (vkEnumerateInstanceVersion): not exported, so the loader is Vulkan 1.0\n");
     }
 
-    VkApplicationInfo app = {VK_STRUCTURE_TYPE_APPLICATION_INFO};
+    VkApplicationInfo app = {.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO};
     app.pApplicationName = "plhome-vulkan-probe";
     app.apiVersion = loader;
-    VkInstanceCreateInfo info = {VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
+    VkInstanceCreateInfo info = {.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
     info.pApplicationInfo = &app;
 
     VkInstance instance = VK_NULL_HANDLE;
