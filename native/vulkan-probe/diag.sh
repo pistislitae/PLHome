@@ -40,7 +40,11 @@ grep -E '^(processor|CPU part|Features)' /proc/cpuinfo 2>/dev/null | sort | uniq
 
 section "Vulkan and GPU driver files"
 ls -l /system/lib64/libvulkan.so /vendor/lib64/libvulkan.so 2>&1
-ls -l /vendor/lib64/hw/ 2>/dev/null | grep -i -E 'vulkan|gralloc|mali|adreno|powervr|gpu' 2>&1
+for f in /vendor/lib64/hw/*; do
+  case "$f" in
+    *vulkan* | *gralloc* | *mali* | *adreno* | *powervr* | *gpu*) ls -l "$f" ;;
+  esac
+done 2>&1
 ls -l /vendor/lib64/egl/ 2>/dev/null
 ls -l /system/lib64/egl/ 2>/dev/null
 find /vendor/etc /system/etc -iname '*vulkan*' 2>/dev/null | head -20
